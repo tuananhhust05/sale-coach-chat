@@ -277,8 +277,8 @@ async def chat_stream(request: ChatRequest):
                 full_response += chunk
                 yield f"data: {json.dumps({'chunk': chunk})}\n\n"
             
-            # Save assistant response
-            mongodb.add_message(conversation_id, "assistant", full_response)
+            # Save assistant response (trimmed)
+            mongodb.add_message(conversation_id, "assistant", full_response.strip())
             yield f"data: {json.dumps({'done': True, 'conversation_id': conversation_id})}\n\n"
             
         except Exception as e:
@@ -345,8 +345,8 @@ async def chat(request: ChatRequest):
         groq = get_groq_llm()
         response_text = groq.generate_response(chat_history, context)
         
-        # Save assistant response
-        mongodb.add_message(conversation_id, "assistant", response_text)
+        # Save assistant response (trimmed)
+        mongodb.add_message(conversation_id, "assistant", response_text.strip())
         
         return ChatResponse(
             conversation_id=conversation_id,
@@ -359,10 +359,9 @@ async def chat(request: ChatRequest):
 
 @app.post("/api/upload", response_model=UploadResponse)
 async def upload_document(
-    file: UploadFile = File(...),
-    user_id: str = Form(...)
+    file: UploadFile = File(...)
 ):
-    """Upload document và vector hóa để sử dụng trong RAG"""
+    """Upload document và vector hóa để sử dụng trong RAG (shared across all users)"""
     try:
         # Đọc file content
         file_content = await file.read()
@@ -382,15 +381,14 @@ async def upload_document(
         # Tạo document ID
         doc_id = str(uuid.uuid4())
         
-        # Lưu metadata vào MongoDB
-        mongodb.save_document_metadata(doc_id, file.filename, user_id)
+        # Lưu metadata vào MongoDB (không lưu user_id vì là shared)
+        mongodb.save_document_metadata(doc_id, file.filename)
         
-        # Tạo metadata cho mỗi chunk
+        # Tạo metadata cho mỗi chunk (không có user_id)
         metadata_list = [
             {
                 "document_id": doc_id,
                 "filename": file.filename,
-                "user_id": user_id,
                 "chunk_index": i,
                 "total_chunks": len(chunks)
             }
@@ -411,11 +409,11 @@ async def upload_document(
         raise HTTPException(status_code=500, detail=f"Error uploading document: {str(e)}")
 
 
-@app.get("/api/documents/{user_id}")
-async def get_user_documents(user_id: str):
-    """Lấy danh sách documents của user"""
+@app.get("/api/documents")
+async def get_documents():
+    """Lấy danh sách tất cả documents (shared across all users)"""
     try:
-        documents = list(mongodb.documents.find({"user_id": user_id}).sort("uploaded_at", -1))
+        documents = list(mongodb.documents.find({}).sort("uploaded_at", -1))
         
         return [
             {
@@ -443,14 +441,13 @@ async def delete_conversation(user_id: str, conversation_id: str):
         raise HTTPException(status_code=500, detail=f"Error deleting conversation: {str(e)}")
 
 
-@app.delete("/api/documents/{user_id}/{document_id}")
-async def delete_document(user_id: str, document_id: str):
-    """Xóa document và tất cả vectors liên quan"""
+@app.delete("/api/documents/{document_id}")
+async def delete_document(document_id: str):
+    """Xóa document và tất cả vectors liên quan (shared across all users)"""
     try:
-        # Kiểm tra document có tồn tại và thuộc về user không
+        # Kiểm tra document có tồn tại không
         doc = mongodb.documents.find_one({
-            "document_id": document_id,
-            "user_id": user_id
+            "document_id": document_id
         })
         
         if not doc:

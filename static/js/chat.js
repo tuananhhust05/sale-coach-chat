@@ -49,7 +49,9 @@ function setupEventListeners() {
     messageInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            handleSendMessage(e);
+            if (!sendBtn.disabled) {
+                handleSendMessage(e);
+            }
         }
     });
     
@@ -128,7 +130,9 @@ async function loadConversation(conversationId) {
         // Render messages
         if (conversation.messages && conversation.messages.length > 0) {
             conversation.messages.forEach(msg => {
-                addMessageToChat(msg.role, msg.content);
+                // Trim content when loading from database
+                const trimmedContent = msg.content ? msg.content.trim() : '';
+                addMessageToChat(msg.role, trimmedContent);
             });
         } else {
             showWelcomeMessage();
@@ -144,7 +148,9 @@ async function loadConversation(conversationId) {
             if (currentConv && currentConv.messages) {
                 chatMessages.innerHTML = '';
                 currentConv.messages.forEach(msg => {
-                    addMessageToChat(msg.role, msg.content);
+                    // Trim content when loading from database
+                    const trimmedContent = msg.content ? msg.content.trim() : '';
+                    addMessageToChat(msg.role, trimmedContent);
                 });
                 scrollToBottom();
             }
@@ -193,7 +199,7 @@ async function handleSendMessage(e) {
         welcomeScreen.remove();
     }
     
-    // Add user message to chat
+    // Add user message to chat (already trimmed from input)
     addMessageToChat('user', message);
     messageInput.value = '';
     messageInput.style.height = 'auto';
@@ -256,7 +262,9 @@ async function handleSendMessage(e) {
                         
                         if (data.chunk) {
                             fullResponse += data.chunk;
-                            contentEl.innerHTML = formatMessageContent(fullResponse);
+                            // Trim and format the response
+                            const formatted = formatMessageContent(fullResponse);
+                            contentEl.innerHTML = formatted;
                             scrollToBottom();
                         }
                         
@@ -319,13 +327,15 @@ function addMessageToChat(role, content, isLoading = false) {
             </div>
         `;
     } else {
-        messageWrapper.innerHTML = `
-            <div class="message-content-wrapper">
-                <div class="message-content">
-                    ${formatMessageContent(content)}
-                </div>
-            </div>
-        `;
+        const formattedContent = formatMessageContent(content);
+        // Create elements programmatically to avoid any whitespace issues
+        const wrapper = document.createElement('div');
+        wrapper.className = 'message-content-wrapper';
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        contentDiv.innerHTML = formattedContent;
+        wrapper.appendChild(contentDiv);
+        messageWrapper.appendChild(wrapper);
     }
     
     messageGroup.appendChild(messageWrapper);
@@ -345,11 +355,19 @@ function removeMessage(messageId) {
 function formatMessageContent(content) {
     if (!content) return '';
     
+    // Convert to string and trim aggressively
+    content = String(content).trim();
+    
+    // Remove leading and trailing newlines/whitespace
+    content = content.replace(/^[\s\n\r]+|[\s\n\r]+$/g, '');
+    
+    if (!content) return '';
+    
     // Escape HTML first to prevent XSS
     const escapeHtml = (text) => {
         const div = document.createElement('div');
         div.textContent = text;
-        return div.innerHTML;
+        return div.innerHTML.trim();
     };
     
     // Convert markdown-like formatting to HTML
@@ -358,6 +376,18 @@ function formatMessageContent(content) {
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/\*(.*?)\*/g, '<em>$1</em>')
         .replace(/`([^`]+)`/g, '<code>$1</code>');
+    
+    // Remove any leading/trailing <br> tags that might create whitespace
+    formatted = formatted.replace(/^(<br\s*\/?>)+|(<br\s*\/?>)+$/gi, '');
+    
+    // Remove any whitespace-only text nodes by removing spaces/tabs at start/end
+    formatted = formatted.replace(/^[\s\u00A0]+|[\s\u00A0]+$/g, '');
+    
+    // Final trim to remove any remaining whitespace (including non-breaking spaces)
+    formatted = formatted.trim();
+    
+    // Remove any leading/trailing whitespace from HTML tags
+    formatted = formatted.replace(/^[\s\n\r\t]+|[\s\n\r\t]+$/g, '');
     
     return formatted;
 }

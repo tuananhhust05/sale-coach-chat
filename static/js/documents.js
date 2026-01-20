@@ -25,7 +25,7 @@ function setupEventListeners() {
 async function loadDocuments() {
     try {
         loadingDocs.style.display = 'block';
-        const documents = await apiCall(`/documents/${userId}`);
+        const documents = await apiCall(`/documents`);
         renderDocuments(documents);
     } catch (error) {
         console.error('Error loading documents:', error);
@@ -40,7 +40,7 @@ function renderDocuments(documents) {
         documentsList.innerHTML = `
             <div class="empty-state">
                 <h2>No documents yet</h2>
-                <p>Upload your first document to get started</p>
+                <p>Upload your first document to build your knowledge base</p>
             </div>
         `;
         return;
@@ -48,16 +48,13 @@ function renderDocuments(documents) {
     
     documentsList.innerHTML = documents.map(doc => `
         <div class="document-card">
-            <div class="document-name">📄 ${doc.filename}</div>
+            <div class="document-name">${doc.filename}</div>
             <div class="document-meta">
-                <span>Uploaded: ${formatDate(doc.uploaded_at)}</span>
-                <span>ID: ${doc.document_id.substring(0, 8)}...</span>
+                <span>${formatDate(doc.uploaded_at)}</span>
             </div>
             <div class="document-actions">
-                <button class="document-btn" onclick="viewDocument('${doc.document_id}')">
-                    View Details
-                </button>
                 <button class="document-btn delete" onclick="deleteDocument('${doc.document_id}')">
+                    <i class="bi bi-trash"></i>
                     Delete
                 </button>
             </div>
@@ -88,15 +85,14 @@ async function handleFileUpload(e) {
     const loadingCard = document.createElement('div');
     loadingCard.className = 'document-card';
     loadingCard.innerHTML = `
-        <div class="document-name">📄 ${file.name}</div>
-        <div class="loading">Uploading and processing...</div>
+        <div class="document-name">${file.name}</div>
+        <div class="loading" style="padding: 20px; text-align: center; color: var(--text-secondary);">Uploading and processing...</div>
     `;
     documentsList.insertBefore(loadingCard, documentsList.firstChild);
     
     try {
         const formData = new FormData();
         formData.append('file', file);
-        formData.append('user_id', userId);
         
         const response = await fetch(`${API_BASE_URL}/upload`, {
             method: 'POST',
@@ -134,7 +130,7 @@ async function deleteDocument(documentId) {
     }
     
     try {
-        await apiCall(`/documents/${userId}/${documentId}`, { method: 'DELETE' });
+        await apiCall(`/documents/${documentId}`, { method: 'DELETE' });
         loadDocuments();
     } catch (error) {
         console.error('Error deleting document:', error);

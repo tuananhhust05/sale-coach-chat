@@ -83,13 +83,12 @@ class MongoDB:
         })
         return result.deleted_count > 0
     
-    def save_document_metadata(self, doc_id: str, filename: str, user_id: str):
-        """Lưu metadata của document"""
+    def save_document_metadata(self, doc_id: str, filename: str):
+        """Lưu metadata của document (shared across all users)"""
         from datetime import datetime
         doc_metadata = {
             "document_id": doc_id,
             "filename": filename,
-            "user_id": user_id,
             "uploaded_at": datetime.utcnow()
         }
         self.documents.insert_one(doc_metadata)

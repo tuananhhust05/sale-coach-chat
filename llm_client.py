@@ -42,7 +42,7 @@ class GroqLLM:
                 max_tokens=2000
             )
             
-            return response.choices[0].message.content
+            return response.choices[0].message.content.strip()
         except Exception as e:
             raise Exception(f"Error calling Groq API: {str(e)}")
     
@@ -73,7 +73,8 @@ class GroqLLM:
             
             for chunk in stream:
                 if chunk.choices[0].delta.content is not None:
-                    yield chunk.choices[0].delta.content
+                    content = chunk.choices[0].delta.content
+                    yield content
         except Exception as e:
             raise Exception(f"Error calling Groq API: {str(e)}")
     
