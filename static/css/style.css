@@ -1,4 +1,4 @@
-/* ChatGPT-like Design */
+/* Sale Coach Chat Design */
 * {
     margin: 0;
     padding: 0;
@@ -6,7 +6,7 @@
 }
 
 :root {
-    /* ChatGPT Dark Theme Colors */
+    /* Sale Coach Chat Dark Theme Colors */
     --bg-primary: #343541;
     --bg-secondary: #202123;
     --bg-tertiary: #40414f;
@@ -250,6 +250,15 @@ body {
     scroll-behavior: smooth;
 }
 
+.chat-messages::-webkit-scrollbar {
+    display: none;
+}
+
+.chat-messages {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
 /* Welcome Screen */
 .welcome-screen {
     display: flex;
@@ -313,13 +322,13 @@ body {
 }
 
 .message-group.user .message-wrapper {
-    justify-content: flex-end;
-    padding: 16px 16px 16px 0;
+    justify-content: flex-start;
+    padding: 16px 16px 16px 16px;
 }
 
 .message-group.assistant .message-wrapper {
     justify-content: flex-start;
-    padding: 16px 0 16px 16px;
+    padding: 16px 16px 16px 16px;
 }
 
 .message-content-wrapper {
@@ -333,6 +342,7 @@ body {
     max-width: 60%;
     width: fit-content;
     min-width: 0;
+    margin-left: auto;
 }
 
 .message-group.assistant .message-content-wrapper {
@@ -412,7 +422,7 @@ body {
 
 /* Chat Input */
 .chat-input-wrapper {
-    padding: 24px 16px 32px;
+    padding: 0 16px 32px;
     background-color: var(--bg-primary);
     position: relative;
     flex-shrink: 0;
@@ -446,6 +456,7 @@ body {
     width: 100%;
     padding: 12px 16px;
     gap: 8px;
+    padding-top: 10px;
 }
 
 .message-input {

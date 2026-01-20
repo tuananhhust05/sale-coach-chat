@@ -158,6 +158,34 @@ class QdrantDB:
             }
             for result in results
         ]
+    
+    def delete_document_vectors(self, document_id: str) -> int:
+        """Xóa tất cả vectors của một document từ Qdrant"""
+        from qdrant_client.models import Filter, FieldCondition, MatchValue
+        
+        # Tìm tất cả points có document_id
+        scroll_result = self.client.scroll(
+            collection_name=self.collection_name,
+            scroll_filter=Filter(
+                must=[
+                    FieldCondition(
+                        key="document_id",
+                        match=MatchValue(value=document_id)
+                    )
+                ]
+            ),
+            limit=10000  # Lấy tối đa 10000 points
+        )
+        
+        if scroll_result[0]:  # Có points
+            point_ids = [point.id for point in scroll_result[0]]
+            # Xóa các points
+            self.client.delete(
+                collection_name=self.collection_name,
+                points_selector=point_ids
+            )
+            return len(point_ids)
+        return 0
 
 
 # Global instances

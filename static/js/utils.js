@@ -1,6 +1,6 @@
 // Utility functions
 
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = 'http://localhost:8001/api';
 
 // Generate and store user_id in localStorage
 function getUserId() {
@@ -14,7 +14,7 @@ function getUserId() {
 
 // Theme management
 function initTheme() {
-    const theme = localStorage.getItem('theme') || 'dark'; // Default to dark like ChatGPT
+    const theme = localStorage.getItem('theme') || 'dark'; // Default to dark theme
     document.documentElement.setAttribute('data-theme', theme);
     updateThemeUI(theme);
 }

@@ -374,6 +374,10 @@ async function deleteConversation(conversationId, event) {
     }
     
     try {
+        await apiCall(`/conversations/${userId}/${conversationId}`, {
+            method: 'DELETE'
+        });
+        
         if (currentConversationId === conversationId) {
             startNewConversation();
         }
