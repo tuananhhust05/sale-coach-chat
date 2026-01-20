@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Documents - RAG Chat Bot</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 style="font-size: 20px; font-weight: 600; color: var(--text-primary);">RAG Chat Bot</h2>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/" class="nav-link">
+                    <span>💬</span> Back to Chat
+                </a>
+                <button class="theme-toggle" id="themeToggle">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content documents-page">
+            <div class="documents-container">
+                <div class="documents-header">
+                    <h1>Manage Documents</h1>
+                    <div class="upload-section">
+                        <label for="fileInput" class="upload-btn">
+                            <span>📤</span> Upload Document
+                        </label>
+                        <input type="file" id="fileInput" accept=".pdf,.docx,.txt" style="display: none;">
+                        <p class="upload-hint">Supported: PDF, DOCX, TXT</p>
+                    </div>
+                </div>
+
+                <div class="documents-list" id="documentsList">
+                    <div class="loading" id="loadingDocs">Loading...</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/documents.js"></script>
+</body>
+</html>
