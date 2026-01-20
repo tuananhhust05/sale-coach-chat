@@ -98,7 +98,7 @@ GET /api/documents/{user_id}
 ### Upload document
 
 ```bash
-curl -X POST "http://localhost:8001/api/upload" \
+curl -X POST "https://4skale.com/api/upload" \
   -F "file=@document.pdf" \
   -F "user_id=user123"
 ```
@@ -106,7 +106,7 @@ curl -X POST "http://localhost:8001/api/upload" \
 ### Chat
 
 ```bash
-curl -X POST "http://localhost:8001/api/chat" \
+curl -X POST "https://4skale.com/api/chat" \
   -H "Content-Type: application/json" \
   -d '{
     "user_id": "user123",

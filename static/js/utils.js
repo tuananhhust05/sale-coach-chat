@@ -1,6 +1,6 @@
 // Utility functions
 
-const API_BASE_URL = 'http://localhost:8001/api';
+const API_BASE_URL = 'https://4skale.com/api';
 
 // Generate and store user_id in localStorage
 function getUserId() {
